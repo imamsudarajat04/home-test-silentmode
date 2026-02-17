@@ -1,59 +1,176 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🚀 Quick Start Guide
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Urutan Menjalankan Project
 
-## About Laravel
+### 1️⃣ Start Server (Laravel)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+```bash
+# Terminal 1
+php artisan serve
+```
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Output:**
+```
+INFO  Server running on [http://127.0.0.1:8000]
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+✅ **Server siap menerima request**
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 2️⃣ Start Queue Worker (Optional tapi Recommended)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+# Terminal 2
+php artisan queue:work redis
+```
 
-## Laravel Sponsors
+**Fungsi:** Process background jobs (jika ada)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+### 3️⃣ Start Client Agent (On-Premise Client)
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+# Terminal 3
+cd client-agent
+php client-agent.php
+```
 
-## Contributing
+**Output:**
+```
+Client Agent Starting...
+Client ID: 9d1f8c2a-3b4e-4f5a-8c9d-1e2f3a4b5c6d
+Server URL: http://localhost:8000
+Registering client with server...
+✓ Client registered successfully
+Listening for download requests...
+Press Ctrl+C to stop
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+✅ **Client agent sekarang:**
+- Polling setiap 2 detik ke `/api/downloads`
+- Heartbeat setiap 30 detik ke `/api/agent/heartbeat`
+- Siap menerima download request
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 4️⃣ Trigger Download via API
 
-## Security Vulnerabilities
+```bash
+# Terminal 4 (atau Postman/Insomnia)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# Step 1: Buat test file
+dd if=/dev/urandom of=$HOME/test_file.txt bs=1M count=10
 
-## License
+# Step 2: Get Client ID
+curl http://localhost:8000/api/clients | jq
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# Step 3: Trigger download
+curl -X POST http://localhost:8000/api/downloads/trigger \
+  -H "Content-Type: application/json" \
+  -d '{
+    "client_id": "9d1f8c2a-3b4e-4f5a-8c9d-1e2f3a4b5c6d",
+    "file_path": "/Users/macair/test_file.txt"
+  }'
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "job_id": "job-ABC123",
+    "status": "pending"
+  }
+}
+```
+
+---
+
+### 5️⃣ Monitor Progress
+
+```bash
+# Check status
+curl http://localhost:8000/api/downloads/job-ZxtRj1uIxiEx | jq
+
+# Watch real-time
+watch -n 1 'curl -s http://localhost:8000/api/downloads/job-ZxtRj1uIxiEx | jq ".data | {status, progress}"'
+```
+
+---
+
+## 📊 Apa Yang Terjadi?
+
+```
+┌─────────────┐         ┌─────────────┐         ┌─────────────┐
+│   Server    │         │ Client Agent│         │  Your API   │
+│  (Laravel)  │         │   (PHP)     │         │   Call      │
+└──────┬──────┘         └──────┬──────┘         └──────┬──────┘
+       │                       │                       │
+       │◄──────polling─────────┤ (every 2s)            │
+       │                       │                       │
+       │◄──────heartbeat───────┤ (every 30s)           │
+       │                       │                       │
+       │◄──────────────────────────trigger download────┤
+       │                       │                       │
+       │───job created────────►│                       │
+       │                       │                       │
+       │◄──────chunk 1─────────┤                       │
+       │◄──────chunk 2─────────┤                       │
+       │◄──────chunk N─────────┤                       │
+       │                       │                       │
+       │───completed──────────►│                       │
+       │                       │                       │
+```
+
+---
+
+## ❓ FAQ
+
+### Q: Apakah harus start client agent dulu?
+
+**A:** **YA!** Client agent harus running sebelum trigger download, karena:
+- Server butuh client yang ONLINE untuk assign job
+- Client agent yang akan upload file ke server
+- Tanpa client agent, job akan stuck di status PENDING
+
+### Q: Berapa lama client agent harus running?
+
+**A:** Selama Anda ingin client tersebut available untuk download. Dalam production:
+- Client agent running 24/7 di on-premise server
+- Auto-restart jika crash (pakai systemd/supervisor)
+
+### Q: Bisa trigger download tanpa client agent?
+
+**A:** Bisa trigger API-nya, tapi job akan stuck di PENDING sampai client agent online.
+
+### Q: Bagaimana cara stop semua?
+
+**A:**
+```bash
+# Stop client agent
+pkill -f "client-agent.php"
+
+# Stop queue worker
+Ctrl+C di terminal queue:work
+
+# Stop server
+Ctrl+C di terminal php artisan serve
+```
+
+---
+
+## 🎯 Summary
+
+**Urutan Start:**
+1. ✅ Server (`php artisan serve`)
+2. ✅ Queue Worker (`php artisan queue:work`) - Optional
+3. ✅ Client Agent (`php client-agent.php`) - **WAJIB**
+4. ✅ API Call (trigger download)
+
+**Urutan Stop:**
+1. Stop API calls
+2. Stop Client Agent (Ctrl+C atau `pkill`)
+3. Stop Queue Worker (Ctrl+C)
+4. Stop Server (Ctrl+C)

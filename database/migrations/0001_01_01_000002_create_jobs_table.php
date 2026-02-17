@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use App\Enums\Table;
 
 return new class extends Migration
 {
@@ -11,8 +12,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('jobs', function (Blueprint $table) {
-            $table->id();
+        Schema::create(Table::JOBS->value, function (Blueprint $table) {
+            $table->uuid('id')->primary();
             $table->string('queue')->index();
             $table->longText('payload');
             $table->unsignedTinyInteger('attempts');
@@ -21,7 +22,7 @@ return new class extends Migration
             $table->unsignedInteger('created_at');
         });
 
-        Schema::create('job_batches', function (Blueprint $table) {
+        Schema::create(Table::JOB_BATCHES->value, function (Blueprint $table) {
             $table->string('id')->primary();
             $table->string('name');
             $table->integer('total_jobs');
@@ -34,8 +35,8 @@ return new class extends Migration
             $table->integer('finished_at')->nullable();
         });
 
-        Schema::create('failed_jobs', function (Blueprint $table) {
-            $table->id();
+        Schema::create(Table::FAILED_JOBS->value, function (Blueprint $table) {
+            $table->uuid('id')->primary();
             $table->string('uuid')->unique();
             $table->text('connection');
             $table->text('queue');
@@ -50,8 +51,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('jobs');
-        Schema::dropIfExists('job_batches');
-        Schema::dropIfExists('failed_jobs');
+        Schema::dropIfExists(Table::JOBS->value);
+        Schema::dropIfExists(Table::JOB_BATCHES->value);
+        Schema::dropIfExists(Table::FAILED_JOBS->value);
     }
 };

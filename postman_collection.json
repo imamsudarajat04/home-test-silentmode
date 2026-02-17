@@ -1,0 +1,368 @@
+{
+    "info": {
+        "name": "File Download System API",
+        "description": "API endpoints for cloud-to-client file download system",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Client Management",
+            "item": [
+                {
+                    "name": "Register Client",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"9d1f8c2a-3b4e-4f5a-8c9d-1e2f3a4b5c6d\",\n  \"name\": \"Restaurant Branch 1\",\n  \"location\": \"Jakarta\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/clients/register",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "clients",
+                                "register"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "List All Clients",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/clients",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "clients"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Client Details",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/clients/{{client_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "clients",
+                                "{{client_id}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Client Heartbeat",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"{{client_id}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/ws/client/heartbeat",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ws",
+                                "client",
+                                "heartbeat"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Client Disconnect",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"{{client_id}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/ws/client/disconnect",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ws",
+                                "client",
+                                "disconnect"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Download Management",
+            "item": [
+                {
+                    "name": "Trigger Download",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"client_id\": \"{{client_id}}\",\n  \"file_path\": \"$HOME/file_to_download.txt\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/downloads/trigger",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "downloads",
+                                "trigger"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Download Status",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/downloads/{{job_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "downloads",
+                                "{{job_id}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "List All Downloads",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/downloads?limit=50",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "downloads"
+                            ],
+                            "query": [
+                                {
+                                    "key": "limit",
+                                    "value": "50"
+                                },
+                                {
+                                    "key": "client_id",
+                                    "value": "{{client_id}}",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "status",
+                                    "value": "PENDING",
+                                    "disabled": true
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Cancel Download",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/downloads/{{job_id}}/cancel",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "downloads",
+                                "{{job_id}}",
+                                "cancel"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "WebSocket Events (Client Simulation)",
+            "item": [
+                {
+                    "name": "Download Start",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"job_id\": \"{{job_id}}\",\n  \"file_size\": 104857600,\n  \"chunks_total\": 100\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/ws/download/start",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ws",
+                                "download",
+                                "start"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Upload Chunk",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"job_id\": \"{{job_id}}\",\n  \"chunk_index\": 0,\n  \"chunk_data\": \"SGVsbG8gV29ybGQh\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/ws/download/chunk",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ws",
+                                "download",
+                                "chunk"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Download Complete",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"job_id\": \"{{job_id}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/ws/download/complete",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ws",
+                                "download",
+                                "complete"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Download Error",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"job_id\": \"{{job_id}}\",\n  \"error\": \"File not found\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/ws/download/error",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ws",
+                                "download",
+                                "error"
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:8000",
+            "type": "string"
+        },
+        {
+            "key": "client_id",
+            "value": "9d1f8c2a-3b4e-4f5a-8c9d-1e2f3a4b5c6d",
+            "type": "string"
+        },
+        {
+            "key": "job_id",
+            "value": "",
+            "type": "string"
+        }
+    ]
+}
